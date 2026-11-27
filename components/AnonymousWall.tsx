@@ -20,7 +20,6 @@ export default function AnonymousWall({ moderation = false }: { moderation?: boo
   const [loadError, setLoadError] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [message, setMessage] = useState('');
-  const [anonymous, setAnonymous] = useState(false);
   const [posting, setPosting] = useState(false);
   const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null);
   const [deadline, setDeadline] = useState(0);
@@ -77,10 +76,9 @@ export default function AnonymousWall({ moderation = false }: { moderation?: boo
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          anonymous,
+          anonymous: false,
           author: fields.get('nickname') ?? '',
           content: message,
-          website: fields.get('website'),
         }),
       });
       const data = await response.json();
@@ -149,13 +147,13 @@ export default function AnonymousWall({ moderation = false }: { moderation?: boo
   return (
     <section id="guestbook" aria-labelledby="guestbook-title" className="window active glass">
       <WindowTitle id="guestbook-title" icon="guestbook">
-        {moderation ? 'Guestbook moderation' : 'Guestbook'}
+        {moderation ? 'Idiots moderation' : 'Idiots'}
       </WindowTitle>
       <div className="window-body space-y-3 !p-2">
         {!moderation && (
           <button type="button" aria-expanded={showForm} disabled={messages === null || loadError}
             onClick={() => setShowForm(!showForm)}>
-            {showForm ? 'Cancel' : 'Sign the guestbook'}
+            {showForm ? 'Cancel' : 'Leave a message'}
           </button>
         )}
 
@@ -172,24 +170,10 @@ export default function AnonymousWall({ moderation = false }: { moderation?: boo
 
         {showForm && (
           <form onSubmit={postMessage} className="space-y-2 border border-slate-200 bg-slate-50 p-3">
-            <div className="field-row">
-              <input type="checkbox" id="anonymous-check" checked={anonymous}
-                onChange={(event) => setAnonymous(event.target.checked)} />
-              <label htmlFor="anonymous-check">Post anonymously</label>
-            </div>
-            {!anonymous && (
-              <>
-                <label className="block">
-                  Nickname <span className="text-slate-600">(optional)</span>
-                  <input name="nickname" type="text" maxLength={20} className="mt-1 block w-full" />
-                </label>
-                <label className="block">
-                  Website <span className="text-slate-600">(optional)</span>
-                  <input name="website" type="url" maxLength={2048} placeholder="https://example.com"
-                    className="mt-1 block w-full" />
-                </label>
-              </>
-            )}
+            <label className="block">
+              Nickname <span className="text-slate-600">(optional)</span>
+              <input name="nickname" type="text" maxLength={20} className="mt-1 block w-full" />
+            </label>
             <label className="block">
               Message
               <textarea value={message} onChange={(event) => setMessage(event.target.value)}
@@ -198,7 +182,7 @@ export default function AnonymousWall({ moderation = false }: { moderation?: boo
             <div className="flex items-center justify-between">
               <span className="text-slate-600">{message.length}/200</span>
               <button type="submit" disabled={posting || remaining > 0 || !message.trim()}>
-                {posting ? 'Posting…' : 'Post message'}
+                {posting ? 'Posting…' : 'Stick it there'}
               </button>
             </div>
           </form>
@@ -216,7 +200,7 @@ export default function AnonymousWall({ moderation = false }: { moderation?: boo
           <p role="status" className="p-3 text-center text-slate-600">Opening the guestbook…</p>
         ) : messages.length === 0 ? (
           <p className="border border-dashed border-slate-300 p-4 text-center text-slate-700">
-            {moderation ? 'No signatures yet.' : 'No signatures yet. Leave the first note.'}
+            {moderation ? 'No signatures yet.' : 'Nobody left a message lol'}
           </p>
         ) : (
           <ol className="has-scrollbar max-h-72 space-y-1 overflow-y-auto pr-1">
@@ -242,18 +226,13 @@ export default function AnonymousWall({ moderation = false }: { moderation?: boo
                 <p className="whitespace-pre-wrap break-words text-sm leading-snug text-slate-800">{item.content}</p>
                 {item.reply && (
                   <div className="mt-1 border-l-2 border-sky-300 bg-sky-50 px-2 py-1">
-                    <strong className="text-blue-900">Reply from akryst</strong>
+                    <strong className="text-blue-900">Reply from Luna</strong>
                     <p className="whitespace-pre-wrap break-words text-slate-800">{item.reply}</p>
                   </div>
                 )}
                 <div className="mt-1 flex flex-wrap items-center gap-x-2 empty:hidden">
-                  {item.ownerLiked && <span className="text-slate-700">Liked by akryst</span>}
-                  {item.website && /^https?:\/\//i.test(item.website) && (
-                    <a href={item.website} target="_blank" rel="noopener noreferrer ugc">
-                      Website
-                    </a>
-                  )}
-                </div>
+                  {item.ownerLiked && <span className="text-slate-700">Liked by Luna</span>}
+                  </div>
                 {deleteId === item.id && (
                   <form onSubmit={(event) => deleteMessage(event, item.id)}
                     className="mt-2 space-y-2 border border-red-200 bg-red-50 p-2">
@@ -274,7 +253,7 @@ export default function AnonymousWall({ moderation = false }: { moderation?: boo
       </div>
       <div className="status-bar">
         <p className="status-bar-field">
-          {messages ? `${messages.length} ${messages.length === 1 ? 'signature' : 'signatures'} shown` : 'Guestbook'}
+          {messages ? `${messages.length} ${messages.length === 1 ? 'signature' : 'signatures'} shown` : 'Idiots'}
         </p>
       </div>
     </section>
